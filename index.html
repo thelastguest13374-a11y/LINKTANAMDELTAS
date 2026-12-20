@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Jadwal & Link Ujian - SMAN 8 Tasikmalaya</title>
+  <title>Jadwal Asesmen - SMAN 8 Tasikmalaya</title>
   <style>
     * {
       box-sizing: border-box;
@@ -56,6 +56,17 @@
       font-size: 12px;
       opacity: 0.92;
       margin-top: 3px;
+    }
+
+    .live-clock {
+      display: inline-block;
+      margin-top: 10px;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
     }
 
     .tabs {
@@ -171,8 +182,24 @@
       font-weight: 700;
       padding: 10px 12px;
       border-radius: 9px;
+      border: none;
+      cursor: pointer;
     }
     .btn-soal:active { background: #0f766e; }
+
+    .btn-soal.locked {
+      background: #cbd5e1;
+      color: #475569;
+      pointer-events: none;
+      cursor: not-allowed;
+    }
+
+    .btn-soal.ended {
+      background: #fee2e2;
+      color: #b91c1c;
+      pointer-events: none;
+      cursor: not-allowed;
+    }
 
     .token-box {
       display: flex;
@@ -190,6 +217,10 @@
       font-weight: 800;
       color: #dc2626;
       letter-spacing: 0.5px;
+    }
+
+    .token-box.locked {
+      opacity: 0.5;
     }
 
     .btn-copy {
@@ -227,6 +258,7 @@
       <img src="logo.png" alt="Logo SMAN 8 Tasikmalaya" onerror="this.style.display='none'">
       <h1>JADWAL ASESMEN</h1>
       <p>SMAN 8 Tasikmalaya • Tahun Ajaran 2026 / 2027</p>
+      <div class="live-clock" id="liveClock">Memuat waktu...</div>
     </div>
 
     <div class="tabs" id="tabs"></div>
@@ -240,6 +272,78 @@
   <script>
     // GANTI DENGAN LINK CSV GOOGLE SHEETS ANDA
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSgTugw7n0oNkI9p5wwNJtp1HEb2-Zo8XNO7XtX9pvKJM523BDr43eZANsWnJ_3XEylc6oxenAaP49M/pub?output=csv";
+
+    const BULAN_MAP = {
+      januari: 0, februari: 1, maret: 2, april: 3, mei: 4, juni: 5,
+      juli: 6, agustus: 7, september: 8, oktober: 9, november: 10, desember: 11
+    };
+
+    let serverTimeOffset = 0; // selisih waktu server internet - jam HP
+
+    function nowMs() {
+      return Date.now() + serverTimeOffset;
+    }
+
+    // Ambil waktu akurat dari header HTTP agar tidak mudah diakali dengan ubah jam HP
+    async function syncServerTime() {
+      try {
+        const res = await fetch(window.location.href, { method: "HEAD", cache: "no-store" });
+        const dateHeader = res.headers.get("Date");
+        if (dateHeader) {
+          serverTimeOffset = new Date(dateHeader).getTime() - Date.now();
+        }
+      } catch (e) {
+        serverTimeOffset = 0;
+      }
+    }
+
+    function updateClock() {
+      const d = new Date(nowMs());
+      const str = d.toLocaleTimeString("id-ID", {
+        timeZone: "Asia/Jakarta",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      }).replace(/\./g, ":");
+      document.getElementById("liveClock").textContent = "🕒 " + str + " WIB";
+    }
+
+    // Mengubah "MINGGU, 20 DESEMBER 2026" dan "07.30 - 08.30 WIB" menjadi rentang timestamp WIB
+    function parseScheduleRange(tanggalStr, waktuStr) {
+      if (!tanggalStr || !waktuStr) return null;
+      const tglMatch = tanggalStr.toLowerCase().match(/(\d{1,2})\s+([a-z]+)\s+(\d{4})/);
+      const jamMatch = waktuStr.match(/(\d{1,2})[:.](\d{2})\s*[-–]\s*(\d{1,2})[:.](\d{2})/);
+      if (!tglMatch || !jamMatch) return null;
+
+      const day = String(tglMatch[1]).padStart(2, "0");
+      const monthIdx = BULAN_MAP[tglMatch[2]];
+      const year = tglMatch[3];
+      if (monthIdx === undefined) return null;
+
+      const month = String(monthIdx + 1).padStart(2, "0");
+      const sH = String(jamMatch[1]).padStart(2, "0");
+      const sM = jamMatch[2];
+      const eH = String(jamMatch[3]).padStart(2, "0");
+      const eM = jamMatch[4];
+
+      const start = new Date(`${year}-${month}-${day}T${sH}:${sM}:00+07:00`).getTime();
+      const end = new Date(`${year}-${month}-${day}T${eH}:${eM}:00+07:00`).getTime();
+      return { start, end };
+    }
+
+    function formatCountdown(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      const pad = n => String(n).padStart(2, "0");
+      if (h > 24) {
+        const days = Math.floor(h / 24);
+        return `${days}h ${pad(h % 24)}:${pad(m)}:${pad(s)}`;
+      }
+      return `${pad(h)}:${pad(m)}:${pad(s)}`;
+    }
 
     function parseCSV(text) {
       const rows = [];
@@ -269,7 +373,59 @@
       });
     }
 
+    function refreshAllButtons() {
+      const current = nowMs();
+      document.querySelectorAll("[data-link]").forEach(el => {
+        const start = Number(el.dataset.start);
+        const end = Number(el.dataset.end);
+        const link = el.dataset.link;
+        const tokenBox = el.parentElement.querySelector(".token-box");
+        const tokenText = el.parentElement.querySelector(".token-text");
+        const realToken = el.dataset.token || "";
+
+        if (!start || !end) {
+          el.className = "btn-soal";
+          el.href = link;
+          el.textContent = "Buka Soal →";
+          return;
+        }
+
+        if (current < start) {
+          el.className = "btn-soal locked";
+          el.removeAttribute("href");
+          el.textContent = "🔒 Buka dlm " + formatCountdown(start - current);
+          if (tokenBox && tokenText) {
+            tokenBox.classList.add("locked");
+            tokenText.textContent = "•••••";
+          }
+        } else if (current >= start && current <= end) {
+          el.className = "btn-soal";
+          el.href = link;
+          el.textContent = "Buka Soal →";
+          if (tokenBox && tokenText) {
+            tokenBox.classList.remove("locked");
+            tokenText.textContent = realToken;
+          }
+        } else {
+          el.className = "btn-soal ended";
+          el.removeAttribute("href");
+          el.textContent = "⛔ Waktu Habis";
+          if (tokenBox && tokenText) {
+            tokenBox.classList.add("locked");
+            tokenText.textContent = "•••••";
+          }
+        }
+      });
+    }
+
     async function loadData() {
+      await syncServerTime();
+      updateClock();
+      setInterval(() => {
+        updateClock();
+        refreshAllButtons();
+      }, 1000);
+
       const contentEl = document.getElementById("content");
       const tabsEl = document.getElementById("tabs");
 
@@ -277,9 +433,8 @@
         const res = await fetch(SHEET_CSV_URL + "&t=" + Date.now());
         if (!res.ok) throw new Error("Fetch gagal");
         const csv = await res.text();
-        const rows = parseCSV(csv).slice(1); // lewati header
+        const rows = parseCSV(csv).slice(1);
 
-        // Struktur: Tab -> Tanggal -> Mapel|Waktu -> array guru
         const data = {};
         rows.forEach(([tab, tanggal, mapel, waktu, guru, kelas, link, token]) => {
           if (!tab || !tanggal || !mapel || !link) return;
@@ -308,6 +463,10 @@
             const mapels = dates[tanggal];
             for (const key of Object.keys(mapels)) {
               const [mapel, waktu] = key.split("|||");
+              const range = parseScheduleRange(tanggal, waktu);
+              const startAttr = range ? range.start : "";
+              const endAttr = range ? range.end : "";
+
               html += `<div class="mapel-card">
                 <div class="mapel-title">${mapel}</div>
                 ${waktu ? `<div class="mapel-time">🕒 ${waktu}</div>` : ""}
@@ -316,10 +475,10 @@
                     <div class="info-row"><span class="info-label">Guru</span><span class="info-val">: ${item.guru}</span></div>
                     <div class="info-row"><span class="info-label">Kelas</span><span class="info-val">: ${item.kelas}</span></div>
                     <div class="actions">
-                      <a class="btn-soal" href="${item.link}">Buka Soal →</a>
+                      <a class="btn-soal locked" data-link="${item.link}" data-start="${startAttr}" data-end="${endAttr}" data-token="${item.token}">Memeriksa waktu...</a>
                       ${item.token ? `
-                        <div class="token-box">
-                          <span class="token-text">${item.token}</span>
+                        <div class="token-box locked">
+                          <span class="token-text">•••••</span>
                           <button class="btn-copy" onclick="copyToken(this, '${item.token}')">Salin</button>
                         </div>
                       ` : ""}
@@ -330,6 +489,7 @@
             }
           }
           contentEl.innerHTML = html;
+          refreshAllButtons();
         }
 
         tabsEl.innerHTML = tabList.map(t => `<button class="tab-btn" data-tab="${t}">${t}</button>`).join("");
