@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Portal Ujian - SMAN 8 Tasikmalaya</title>
+  <title>Jadwal & Link Ujian - SMAN 8 Tasikmalaya</title>
   <style>
     * {
       box-sizing: border-box;
@@ -13,69 +13,57 @@
     }
 
     body {
-      background: #f0f4f8;
+      background: #f1f5f9;
       color: #1e293b;
       min-height: 100vh;
-      padding: 16px;
+      padding: 12px;
       display: flex;
       justify-content: center;
     }
 
-    .card {
+    .app {
       width: 100%;
-      max-width: 480px;
-      background: #ffffff;
-      border-radius: 20px;
-      overflow: hidden;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
-      height: fit-content;
+      max-width: 520px;
     }
 
     .header {
       background: linear-gradient(135deg, #0d9488, #0f766e);
       color: #ffffff;
-      padding: 24px 20px 20px;
+      padding: 20px 16px;
+      border-radius: 18px;
       text-align: center;
+      box-shadow: 0 6px 18px rgba(13, 148, 136, 0.25);
+      margin-bottom: 12px;
     }
 
     .header img {
-      width: 72px;
-      height: 72px;
+      width: 60px;
+      height: 60px;
       object-fit: contain;
       background: #ffffff;
       border-radius: 50%;
-      padding: 6px;
-      margin-bottom: 10px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      padding: 5px;
+      margin-bottom: 8px;
     }
 
     .header h1 {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 800;
       line-height: 1.3;
     }
 
     .header p {
-      font-size: 13px;
+      font-size: 12px;
       opacity: 0.92;
-      margin-top: 4px;
-    }
-
-    .badge {
-      display: inline-block;
-      background: rgba(255, 255, 255, 0.2);
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
-      margin-top: 8px;
+      margin-top: 3px;
     }
 
     .tabs {
       display: flex;
       gap: 8px;
-      padding: 14px 16px 6px;
       overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 6px;
       scrollbar-width: none;
     }
     .tabs::-webkit-scrollbar { display: none; }
@@ -84,15 +72,14 @@
       flex: 1;
       min-width: fit-content;
       padding: 10px 14px;
-      border: 1.5px solid #e2e8f0;
-      background: #f8fafc;
-      color: #475569;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
       font-weight: 700;
       font-size: 13px;
       border-radius: 12px;
       cursor: pointer;
       white-space: nowrap;
-      transition: all 0.15s;
     }
 
     .tab-btn.active {
@@ -101,85 +88,157 @@
       color: #ffffff;
     }
 
-    .content {
-      padding: 14px 16px 20px;
+    .date-banner {
+      background: #a3c995;
+      color: #1a2e05;
+      font-weight: 800;
+      font-size: 13px;
+      text-align: center;
+      padding: 8px 12px;
+      border-radius: 10px;
+      margin: 14px 0 8px;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
     }
 
-    .btn-link {
+    .mapel-card {
+      background: #ffffff;
+      border-radius: 14px;
+      border: 1px solid #e2e8f0;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .mapel-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 3px;
+    }
+
+    .mapel-time {
+      font-size: 12px;
+      font-weight: 600;
+      color: #0d9488;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed #cbd5e1;
+    }
+
+    .guru-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+    }
+    .guru-box:last-child { margin-bottom: 0; }
+
+    .info-row {
+      display: flex;
+      font-size: 13px;
+      margin-bottom: 4px;
+      line-height: 1.4;
+    }
+
+    .info-label {
+      width: 60px;
+      flex-shrink: 0;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .info-val {
+      color: #0f172a;
+      font-weight: 600;
+    }
+
+    .actions {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      width: 100%;
-      background: #f8fafc;
-      border: 1.5px solid #e2e8f0;
-      border-radius: 14px;
-      padding: 14px 16px;
-      margin-bottom: 10px;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-soal {
+      flex: 1;
+      text-align: center;
+      background: #0d9488;
+      color: #ffffff;
       text-decoration: none;
-      color: #0f172a;
+      font-size: 13px;
       font-weight: 700;
+      padding: 10px 12px;
+      border-radius: 9px;
+    }
+    .btn-soal:active { background: #0f766e; }
+
+    .token-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 6px 10px;
+    }
+
+    .token-text {
+      font-family: monospace;
       font-size: 14px;
-    }
-
-    .btn-link:active {
-      background: #ccfbf1;
-      border-color: #0d9488;
-    }
-
-    .btn-link span.sub {
-      display: block;
-      font-size: 11px;
-      font-weight: 500;
-      color: #64748b;
-      margin-top: 2px;
-    }
-
-    .arrow {
-      color: #0d9488;
-      font-size: 18px;
       font-weight: 800;
-      margin-left: 10px;
+      color: #dc2626;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-copy {
+      background: #e2e8f0;
+      border: none;
+      color: #1e293b;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
     }
 
     .status {
+      background: #ffffff;
+      border-radius: 14px;
       text-align: center;
       padding: 28px 16px;
       color: #64748b;
       font-size: 13px;
-      line-height: 1.5;
     }
 
     .footer {
       text-align: center;
       font-size: 11px;
       color: #94a3b8;
-      padding: 0 16px 18px;
+      margin: 16px 0 8px;
     }
   </style>
 </head>
 <body>
 
-  <div class="card">
+  <div class="app">
     <div class="header">
       <img src="logo.png" alt="Logo SMAN 8 Tasikmalaya" onerror="this.style.display='none'">
-      <h1>PENILAIAN SUMATIF AKHIR SEMESTER (PSAS)</h1>
-      <p>SMAN 8 Tasikmalaya</p>
-      <div class="badge">Tahun Ajaran 2026 / 2027</div>
+      <h1>JADWAL & LINK UJIAN PSAS</h1>
+      <p>SMAN 8 Tasikmalaya • Tahun Ajaran 2026 / 2027</p>
     </div>
 
     <div class="tabs" id="tabs"></div>
-
-    <div class="content" id="list">
-      <div class="status">Memuat daftar mata pelajaran...</div>
+    <div id="content">
+      <div class="status">Memuat jadwal ujian...</div>
     </div>
 
-    <div class="footer">
-      Exambro_Deltas • Kerjakan dengan jujur dan teliti
-    </div>
+    <div class="footer">Exambro_Deltas • Kerjakan dengan jujur dan teliti</div>
   </div>
 
   <script>
-    // GANTI URL DI BAWAH DENGAN LINK CSV DARI GOOGLE SHEETS ANDA
+    // GANTI DENGAN LINK CSV GOOGLE SHEETS ANDA
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSgTugw7n0oNkI9p5wwNJtp1HEb2-Zo8XNO7XtX9pvKJM523BDr43eZANsWnJ_3XEylc6oxenAaP49M/pub?output=csv";
 
     function parseCSV(text) {
@@ -202,55 +261,85 @@
       return rows;
     }
 
+    function copyToken(btn, token) {
+      navigator.clipboard.writeText(token).then(() => {
+        const old = btn.textContent;
+        btn.textContent = "Disalin!";
+        setTimeout(() => btn.textContent = old, 1500);
+      });
+    }
+
     async function loadData() {
-      const listEl = document.getElementById("list");
+      const contentEl = document.getElementById("content");
       const tabsEl = document.getElementById("tabs");
 
       try {
         const res = await fetch(SHEET_CSV_URL + "&t=" + Date.now());
-        if (!res.ok) throw new Error("Gagal mengambil data");
+        if (!res.ok) throw new Error("Fetch gagal");
         const csv = await res.text();
-        const rows = parseCSV(csv).slice(1); // lewati baris header
+        const rows = parseCSV(csv).slice(1); // lewati header
 
-        const grouped = {};
-        rows.forEach(([kelas, mapel, link]) => {
-          if (!kelas || !mapel || !link) return;
-          if (!grouped[kelas]) grouped[kelas] = [];
-          grouped[kelas].push({ mapel, link });
+        // Struktur: Tab -> Tanggal -> Mapel|Waktu -> array guru
+        const data = {};
+        rows.forEach(([tab, tanggal, mapel, waktu, guru, kelas, link, token]) => {
+          if (!tab || !tanggal || !mapel || !link) return;
+          if (!data[tab]) data[tab] = {};
+          if (!data[tab][tanggal]) data[tab][tanggal] = {};
+          const key = mapel + "|||" + (waktu || "");
+          if (!data[tab][tanggal][key]) data[tab][tanggal][key] = [];
+          data[tab][tanggal][key].push({ guru: guru || "-", kelas: kelas || "-", link, token: token || "" });
         });
 
-        const kelasList = Object.keys(grouped);
-        if (kelasList.length === 0) {
-          listEl.innerHTML = '<div class="status">Belum ada jadwal ujian yang tersedia.</div>';
+        const tabList = Object.keys(data);
+        if (tabList.length === 0) {
+          contentEl.innerHTML = '<div class="status">Belum ada jadwal ujian yang tersedia.</div>';
           return;
         }
 
-        function renderKelas(selected) {
-          document.querySelectorAll(".tab-btn").forEach(btn => {
-            btn.classList.toggle("active", btn.dataset.kelas === selected);
+        function renderTab(selectedTab) {
+          document.querySelectorAll(".tab-btn").forEach(b => {
+            b.classList.toggle("active", b.dataset.tab === selectedTab);
           });
-          listEl.innerHTML = grouped[selected].map(item => `
-            <a class="btn-link" href="${item.link}">
-              <div>
-                ${item.mapel}
-                <span class="sub">${selected} • Klik untuk mulai</span>
-              </div>
-              <span class="arrow">→</span>
-            </a>
-          `).join("");
+
+          const dates = data[selectedTab];
+          let html = "";
+          for (const tanggal of Object.keys(dates)) {
+            html += `<div class="date-banner">${tanggal}</div>`;
+            const mapels = dates[tanggal];
+            for (const key of Object.keys(mapels)) {
+              const [mapel, waktu] = key.split("|||");
+              html += `<div class="mapel-card">
+                <div class="mapel-title">${mapel}</div>
+                ${waktu ? `<div class="mapel-time">🕒 ${waktu}</div>` : ""}
+                ${mapels[key].map(item => `
+                  <div class="guru-box">
+                    <div class="info-row"><span class="info-label">Guru</span><span class="info-val">: ${item.guru}</span></div>
+                    <div class="info-row"><span class="info-label">Kelas</span><span class="info-val">: ${item.kelas}</span></div>
+                    <div class="actions">
+                      <a class="btn-soal" href="${item.link}">Buka Soal →</a>
+                      ${item.token ? `
+                        <div class="token-box">
+                          <span class="token-text">${item.token}</span>
+                          <button class="btn-copy" onclick="copyToken(this, '${item.token}')">Salin</button>
+                        </div>
+                      ` : ""}
+                    </div>
+                  </div>
+                `).join("")}
+              </div>`;
+            }
+          }
+          contentEl.innerHTML = html;
         }
 
-        tabsEl.innerHTML = kelasList.map(k => `
-          <button class="tab-btn" data-kelas="${k}">${k}</button>
-        `).join("");
-
+        tabsEl.innerHTML = tabList.map(t => `<button class="tab-btn" data-tab="${t}">${t}</button>`).join("");
         tabsEl.querySelectorAll(".tab-btn").forEach(btn => {
-          btn.addEventListener("click", () => renderKelas(btn.dataset.kelas));
+          btn.addEventListener("click", () => renderTab(btn.dataset.tab));
         });
 
-        renderKelas(kelasList[0]);
+        renderTab(tabList[0]);
       } catch (e) {
-        listEl.innerHTML = '<div class="status">Gagal memuat link ujian.<br>Pastikan link CSV Google Sheets sudah benar dan dipublikasikan.</div>';
+        contentEl.innerHTML = '<div class="status">Gagal memuat jadwal.<br>Pastikan link CSV Google Sheets sudah benar dan dipublikasikan.</div>';
       }
     }
 
